@@ -11,29 +11,16 @@ Bobにはそれぞれに特化したモードが存在します。
 
 ### Planモード
 - 実装前の計画・設計・戦略立案に特化
-- Markdownファイル(.md$)のみ編集可能
 - 技術仕様書、アーキテクチャ設計、要件定義書の作成に使用
 
-### Codeモード
-- コードの作成、修正、リファクタリングを実行
-- 新機能実装、バグ修正、テストコード作成に使用
-
-### Advancedモード
-- 全てのファイル編集とコマンド実行が可能
-- Codeモードと同等の機能を提供
-- より複雑な実装タスクや大規模な変更に適している
-- システム全体に影響する高度なリファクタリングに使用
+### Agentモード
+- コードの作成・修正・リファクタリングから、コマンド実行まで幅広く対応
+- 新機能実装、バグ修正、テストコード作成、単体テスト実行に使用
 
 ### Askモード
 - 説明、ドキュメント、技術的な質問への回答に特化
 - コード変更は行わず、分析と情報提供のみ
 - Mermaid図を使った視覚的な説明が可能
-
-### Orchestratorモード
-- 複雑な複数ステップのプロジェクトを調整・管理
-- 大規模タスクをサブタスクに分解し、ワークフローを管理
-- サブタスクごとに最適なモード（Plan/Code/Advanced/Ask等）を自動的に適用
-- 複数の専門領域やドメインにまたがる作業の調整に使用
 
 ### Java Modernizationモード
 - Javaバージョンのアップグレードとアプリケーションの再プラットフォーム化に特化
@@ -44,26 +31,22 @@ Bobにはそれぞれに特化したモードが存在します。
 
 ```mermaid
 graph LR
-    A[📝 Plan モード<br/>計画・設計] -->|実装開始| B[💻 Code モード<br/>通常の実装]
-    B -->|複雑な変更| C[🛠️ Advanced モード<br/>高度な実装]
-    A -->|質問・確認| D[❓ Ask モード<br/>質問・理解]
-    B -->|質問・確認| D
-    C -->|質問・確認| D
-    D -->|設計が必要| A
-
+    A[Plan モード<br/>計画・設計] -->|実装開始| B[Agent モード<br/>実装・テスト]
+    A -->|質問・確認| C[Ask モード<br/>質問・理解]
+    B -->|質問・確認| C
+    C -->|設計が必要| A
 ```
 
 **モード遷移の説明：**
-- **Plan → Code**: 設計完了後、実装フェーズへ移行
-- **Code → Advanced**: より複雑な変更が必要な場合に移行
-- **Code/Advanced → Ask**: 実装中に質問や確認が必要な場合
+- **Plan → Agent**: 設計完了後、実装フェーズへ移行
+- **Agent → Ask**: 実装中に質問や確認が必要な場合
 - **Ask → Plan**: 質問の結果、再設計が必要と判断された場合
 
 ---
 
 ## 開発ルールの設定方法
 
-### 1. Bobウィンドウ上部`⋯`→「モード」から設定
+### 1. Bobウィンドウ上部の歯車マーク→「モード」から設定
 各モード共通のカスタム指示が可能。
 
 1. モードにて、編集するモードを指定
@@ -79,12 +62,10 @@ graph LR
 
 プロジェクト配下の以下のフォルダにMarkdown形式でファイルを配置：
 
-- **全モード共通**: `.bob/rules-plan`
+- **全モード共通**: `.bob/rules`
 - **Planモード**: `.bob/rules-plan`
-- **Codeモード**: `.bob/rules-code`
-- **Advancedモード**: `.bob/rules-advanced`
+- **Agentモード**: `.bob/rules-agent`
 - **Askモード**: `.bob/rules-ask`
-- **Orchestratorモード**: `.bob/rules-orchestrator`
 - **Java Modernizationモード**: `.bob/rules-javamodernization`
 
 <img src="./images/bob-project-instruction.png" alt="プロジェクト設定" width="400">
@@ -123,11 +104,11 @@ Planモードの「モード固有のカスタム指示」に以下の設定を�
 ※先頭の数字は、適宜修正してください。
 
 ```
-8. Design UI and make wireframe if developing a web application.
+1. Design UI and make wireframe if developing a web application.
 
-9. Must output requirements and specification as markdown files after finishing clarifying user's requirements and before implementation. These files should include designed data flow and wireframe and should not include any source codes of programming languages. If these markdown specification files already exist, add, update and revise the existing files instead of creating new ones.
+2. Must output requirements and specification as markdown files after finishing clarifying user's requirements and before implementation. These files should include designed data flow and wireframe and should not include any source codes of programming languages. If these markdown specification files already exist, add, update and revise the existing files instead of creating new ones.
 
-10. When designing web application, must ask your users for details about what items they want to see.
+3. When designing web application, must ask your users for details about what items they want to see.
 ```
 
 **設定の意図：**
@@ -184,6 +165,10 @@ Planモードにて、既存アプリをBobに解析させて、設計書を作�
    工程が不足しているなど問題があればBobに伝えます。
 
 6. **適宜設計書が作成されるので、内容が問題なければ承認、問題があれば適宜Bobに伝えて修正を促します**
+   1章ごとに出力することを推奨しています。もし、Bobがファイルを一括で出力しようとした際は、以下のようにリクエストを送信してください。
+   ```
+   1章ごとに出力してください。
+   ```
 
 ---
 
@@ -215,6 +200,13 @@ Planモードにて、既存アプリをBobに解析させて、設計書を作�
    工程が不足しているなど問題があればBobに伝えます。
 
 6. **適宜設計書が作成されるので、内容が問題なければ承認、問題があれば適宜Bobに伝えて修正を促します**
+   設計書の作成が行われずに実装を開始しそうな時は、適宜Bobに設計書を作成するように指示してください。  
+   設計書は既存設計書を更新するようにしてください。  
+
+   例:
+   ```
+   設計内容を既存の設計書を更新する形で出力してください。
+   ```
 
 ---
 
@@ -230,18 +222,19 @@ Planモードにて、既存アプリをBobに解析させて、設計書を作�
       ```
       実装を進めてください  
       ```
+   
    - もし、チャットを削除・新規プロジェクトとして作成した場合は、新しいチャットで以下のリクエストを送信します。
       ```
       設計書を基に実装を行なってください
       ```
 
-2. **Codeモードでない場合は、BobがCodeモードへの変更を要求してくるので、承認します**
+2. **Agentモードでない場合は、BobがCodeモードへの変更を要求してくるので、承認します**
 
 3. **必要に応じて、Bobが既存ファイルを確認するため、承認します**
 
 4. **実装が開始したら、適宜内容を確認し、承認・保存していきます**
    
-   ※CodeモードではBobがコマンドを実行しようとする場合があります。問題ないか確認してください。
+   ※Bobがコマンドを実行しようとする場合があります。問題ないか確認してください。
 
 5. **実装が完了したら、動作確認を行います**  
    問題がなければ実装を終了します。以下のように追加機能が実装された状態になれば成功です。
@@ -256,7 +249,7 @@ Planモードにて、既存アプリをBobに解析させて、設計書を作�
 
 ### 手順
 
-1. **Advancedモードに設定します**
+1. **Agentモードに設定します**
 
 2. **`/review`を実行することで、Bobが静的解析を行います**
 
@@ -270,20 +263,13 @@ Planモードにて、既存アプリをBobに解析させて、設計書を作�
 
 ## Bobコマンド
 
-参考）Bobが提供している主要なスラッシュコマンド：
+参考）Bobが提供しているビルトインコマンド：
 
-| 分類 | コマンド | 説明 |
-|------|----------|------|
-| **コード関連** | `/review` | コードレビュー実行 |
-| | `/fix` | コード問題修正 |
-| | `/test` | テストコード生成 |
-| | `/optimize` | コード最適化提案 |
-| **ドキュメント関連** | `/doc` | ドキュメント生成 |
-| | `/explain` | コード・概念説明 |
-| **プロジェクト関連** | `/plan` | タスク計画立案 |
-| | `/commit` | コミットメッセージ生成 |
-| **その他** | `/help` | ヘルプ表示 |
-| | `/clear` | 会話履歴クリア |
+| コマンド | 説明 |
+|----------|------|
+| `/init` | プロジェクトの初期化 |
+| `/review` | コードレビュー実行 |
+| `/create-pr` | プルリクエストの作成 |
 
 ---
 
@@ -295,7 +281,7 @@ Bobに作成したアプリケーションの単体テスト工程の実施を�
 
 1. **Planモードに設定されていることを確認します**
    
-   Codeモードの状態からでも実施可能ですが、Planモードからだとテスト実施計画書の作成から実施してくれます。
+   Agentモードの状態からでも実施可能ですが、Planモードからだとテスト実施計画書の作成から実施してくれます。
 
 2. **Bobに単体テストの実施をリクエストします**
    ```
@@ -313,8 +299,11 @@ Bobに作成したアプリケーションの単体テスト工程の実施を�
    ```
 
 4. **Bobにテストコード実行を実施させ、最後にテストレポートを出力させます**
+   ```
+   テストを実行し、レポートを出力してください。
+   ```
    
-   ※自動で出力されない場合は、適宜リクエストしてください。
+   ※ テストはブラウザを使用するため、Agentモードで実行されることを確認してください。
 
 ---
 
