@@ -5,7 +5,7 @@
 2. [前提条件](#前提条件)
 3. [必要なソフトウェア](#必要なソフトウェア)
 4. [Homebrewのインストール](#homebrewのインストール)
-5. [Java 21のインストール](#java-21のインストール)
+5. [Java 25のインストール](#java-25のインストール)
 6. [Mavenのインストール](#mavenのインストール)
 7. [環境変数の設定](#環境変数の設定)
 8. [インストールの確認](#インストールの確認)
@@ -30,7 +30,7 @@
 | ソフトウェア | バージョン | 用途 |
 |------------|----------|------|
 | Homebrew | 最新版 | macOS用パッケージマネージャー |
-| Java Development Kit (JDK) | 21 | Javaアプリケーションの実行環境 |
+| Java Development Kit (JDK) | 25 (LTS) | Javaアプリケーションの実行環境 |
 | Apache Maven | 3.9以上 | ビルドツール・依存関係管理 |
 | Git | 最新版 | ソースコード管理（オプション） |
 
@@ -82,7 +82,7 @@ brew --version
 
 ---
 
-## Java 21のインストール
+## Java 25のインストール
 
 macOSでは、Homebrewを使用してJavaを簡単にインストールできます。
 
@@ -94,34 +94,23 @@ macOSでは、Homebrewを使用してJavaを簡単にインストールできま
 brew search openjdk
 ```
 
-#### 手順2: OpenJDK 21をインストール
+#### 手順2: OpenJDK 25をインストール
 
 ```bash
-brew install openjdk@21
+brew install openjdk@25
 ```
+> **注意**: インストール後は次のセクション「環境変数の設定」に従って `JAVA_HOME` を設定してください。以前のバージョン（例: openjdk@21）をインストール済みの場合は、`JAVA_HOME` のパスを `openjdk@25` に変更してください。
 
-#### 手順3: シンボリックリンクの作成
-
-```bash
-sudo ln -sfn /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk-21.jdk
-```
-
-Intel Macの場合:
-```bash
-sudo ln -sfn /usr/local/opt/openjdk@21/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk-21.jdk
-```
-
-> **注意**: 管理者パスワードの入力が必要です。
 
 ### 方法2: Oracle JDKを使用したインストール
 
 #### 手順1: JDKのダウンロード
 
 1. Oracle JDK公式サイトにアクセス
-   - URL: https://www.oracle.com/java/technologies/downloads/#java21
+   - URL: https://www.oracle.com/java/technologies/downloads/#java25
 
 2. **macOS**セクションから以下のいずれかをダウンロード
-   - **Apple Silicon (M1/M2/M3)**: `ARM64 DMG Installer`
+   - **Apple Silicon (M1/M2/M3/M4)**: `ARM64 DMG Installer`
    - **Intel Mac**: `x64 DMG Installer`
 
 #### 手順2: JDKのインストール
@@ -219,8 +208,9 @@ nano ~/.zshrc
 2. ファイルの最後に以下を追加:
 
 ```bash
-# Java 21
-export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+# Java 25
+export JAVA_HOME=/opt/homebrew/opt/openjdk@25
+export CPPFLAGS="-I/opt/homebrew/opt/openjdk@25/include"
 
 # Maven（手動インストールの場合のみ）
 export MAVEN_HOME=/opt/maven
@@ -246,8 +236,9 @@ nano ~/.bash_profile
 2. ファイルの最後に以下を追加:
 
 ```bash
-# Java 21
-export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+# Java 25
+export JAVA_HOME=/opt/homebrew/opt/openjdk@25
+export CPPFLAGS="-I/opt/homebrew/opt/openjdk@25/include"
 
 # Maven（手動インストールの場合のみ）
 export MAVEN_HOME=/opt/maven
@@ -285,19 +276,19 @@ java -version
 
 **期待される出力例:**
 ```
-openjdk version "21.0.x" 2024-xx-xx LTS
-OpenJDK Runtime Environment (build 21.0.x+xx-LTS)
-OpenJDK 64-Bit Server VM (build 21.0.x+xx-LTS, mixed mode, sharing)
+openjdk version "25.0.x" 2025-xx-xx LTS
+OpenJDK Runtime Environment (build 25.0.x+xx-LTS)
+OpenJDK 64-Bit Server VM (build 25.0.x+xx-LTS, mixed mode, sharing)
 ```
 
 または（Oracle JDKの場合）:
 ```
-java version "21.0.x" 2024-xx-xx LTS
-Java(TM) SE Runtime Environment (build 21.0.x+xx-LTS-xxx)
-Java HotSpot(TM) 64-Bit Server VM (build 21.0.x+xx-LTS-xxx, mixed mode, sharing)
+java version "25.0.x" 2025-xx-xx LTS
+Java(TM) SE Runtime Environment (build 25.0.x+xx-LTS-xxx)
+Java HotSpot(TM) 64-Bit Server VM (build 25.0.x+xx-LTS-xxx, mixed mode, sharing)
 ```
 
-> **注意**: バージョン番号が `21.x.x` であることを確認してください。
+> **注意**: バージョン番号が `25.x.x` であることを確認してください。
 
 ### 手順3: Javaコンパイラの確認
 
@@ -307,7 +298,7 @@ javac -version
 
 **期待される出力例:**
 ```
-javac 21.0.x
+javac 25.0.x
 ```
 
 ### 手順4: JAVA_HOMEの確認
@@ -318,12 +309,7 @@ echo $JAVA_HOME
 
 **期待される出力例:**
 ```
-/Library/Java/JavaVirtualMachines/openjdk-21.jdk/Contents/Home
-```
-
-または
-```
-/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home
+/opt/homebrew/opt/openjdk@25
 ```
 
 ### 手順5: Mavenのバージョン確認
@@ -334,16 +320,16 @@ mvn -version
 
 **期待される出力例:**
 ```
-Apache Maven 3.9.6 (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)
-Maven home: /opt/homebrew/Cellar/maven/3.9.6/libexec
-Java version: 21.0.x, vendor: Oracle Corporation, runtime: /Library/Java/JavaVirtualMachines/openjdk-21.jdk/Contents/Home
+Apache Maven 3.9.x (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)
+Maven home: /opt/homebrew/Cellar/maven/3.9.x/libexec
+Java version: 25.0.x, vendor: Homebrew, runtime: /opt/homebrew/opt/openjdk@25
 Default locale: ja_JP, platform encoding: UTF-8
-OS name: "mac os x", version: "14.x", arch: "aarch64", family: "mac"
+OS name: "mac os x", version: "x.x", arch: "aarch64", family: "mac"
 ```
 
 > **確認ポイント:**
 > - Maven のバージョンが 3.9 以上であること
-> - Java version が 21.x.x であること
+> - Java version が 25.x.x であること
 > - Maven home と Java runtime のパスが正しいこと
 
 ### トラブルシューティング（確認時）
@@ -425,7 +411,7 @@ java -jar target/task-manager-1.0.0.jar
  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
   '  |____| .__|_| |_|_| |_\__, | / / / /
  =========|_|==============|___/=/_/_/_/
- :: Spring Boot ::                (v3.2.2)
+ :: Spring Boot ::                (v4.1.1)
 
 ...
 2026-XX-XX XX:XX:XX.XXX  INFO XXXXX --- [           main] c.e.t.TaskManagerApplication             : Started TaskManagerApplication in X.XXX seconds
@@ -575,7 +561,7 @@ mvn clean install
 
 2. 特定のバージョンを使用するようにJAVA_HOMEを設定:
 ```bash
-export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export JAVA_HOME=/opt/homebrew/opt/openjdk@25
 ```
 
 3. 不要な古いJavaをアンインストール（オプション）:
